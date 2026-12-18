@@ -11,3 +11,5 @@ UH-90,Air+Rotorcraft
 A-19,Air+FixedWing
 VT-7,Air+FixedWing
 AB-4,Air+FixedWing
+C-75,Air+FixedWing
+Q-4D,Air+FixedWing

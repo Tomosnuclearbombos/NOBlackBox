@@ -126,6 +126,11 @@ namespace NOBlackBox
             writer.WriteDestroyedEvent(obj, curTime);
         }
 
+        public void invokeWriterEvent(string line)
+        {
+            writer.WriteEvent(line, curTime);
+        }
+
         public void invokeWriterRepair(IACMIObject obj)
         {
             writer.WriteRepairedEvent(obj, curTime);
@@ -281,6 +286,7 @@ namespace NOBlackBox
 
             curTime = startDate;
             writer = new ACMIWriter(startDate);
+            EventFeed.Reset();   // 2026-11-04: a new recording starts with no kills or ejections seen
             Plugin.Logger?.LogDebug("STARTED MONO RECORDER");
             Plugin.recordingManually = false;
 

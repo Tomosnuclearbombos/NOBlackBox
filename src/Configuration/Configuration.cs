@@ -30,7 +30,7 @@ namespace NOBlackBox
         internal const int DefaultAutoSaveInterval = 60;
 
         internal const bool DefaultUseMissionTime = true;
-        internal const bool DefaultRecordSteamID = true;
+        internal const bool DefaultRecordSteamID = false;   // 2026-11-04: a Steam ID never goes in a recording unless asked for
 
         internal const bool DefaultRecordSpeed = true;
         internal const bool DefaultRecordAOA = true;
@@ -103,6 +103,7 @@ namespace NOBlackBox
         internal static ConfigEntry<bool> RecordAGL;
         internal static ConfigEntry<bool> RecordRadarMode;
         internal static ConfigEntry<bool> RecordDetections;
+        internal static ConfigEntry<bool> RecordChat, RecordEvents;   // 2026-11-04
         internal static ConfigEntry<bool> RecordLandingGear;
         internal static ConfigEntry<bool> RecordPilotHead;
         internal static ConfigEntry<bool> RecordExtraTelemetry;
@@ -294,6 +295,8 @@ namespace NOBlackBox
 
             RecordDetections = config.Bind(OptionalDataSettings, "RecordDetections", DefaultRecordDetections, "Toggle recording what each radar detects (RadarDetects), what each unit sees by eye (SightDetects), what each passive receiver hears (PassiveTracks), which other sides' data link has each unit (TrackedBy) and which radars give each aircraft a red warning (RadarLockedBy). Default: true");
             Plugin.Logger?.LogDebug($"RecordDetections = {RecordDetections?.Value}");
+            RecordChat = config.Bind(OptionalDataSettings, "RecordChat", true, "Toggle recording public chat (all chat only: no team chat, no commands; never a Steam ID). Default: true");
+            RecordEvents = config.Bind(OptionalDataSettings, "RecordEvents", true, "Toggle recording kill lines (killer, victim, weapon), ejections and base captures. Default: true");
 
             RecordLandingGear = config.Bind(OptionalDataSettings, "RecordLandingGear", DefaultRecordLandingGear, "Toggle recording landing gear changes. Default: true");
             Plugin.Logger?.LogDebug($"RecordLandingGear = {RecordLandingGear?.Value}");

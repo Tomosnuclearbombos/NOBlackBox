@@ -51,3 +51,6 @@ Fuel Bladder 6000L,Misc+Container,0,0
 Fuel Bladder 10,000L,Misc+Container,0,0
 Wreck HLT,Ground+Heavy+Vehicle,0,0
 Wreck MBT,Ground+Heavy+Vehicle,0,0
+HLT CEV,Ground+Heavy+Vehicle,0,0
+HLT TBM Launcher,Ground+Heavy+Vehicle,0,0
+HLT Nuclear TBM Launcher,Ground+Heavy+Vehicle,0,0

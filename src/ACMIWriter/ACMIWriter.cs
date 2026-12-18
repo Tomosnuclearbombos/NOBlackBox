@@ -7,7 +7,6 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using NuclearOption.SavedMission;
-using NuclearOption.SceneLoading;
 using UnityEngine;
 
 namespace NOBlackBox
@@ -23,7 +22,7 @@ namespace NOBlackBox
         private static readonly Stopwatch flushClock = Stopwatch.StartNew();
         private double lastFlushSeconds;
         internal string filename;
-        internal MapKey currentMapKey;
+        internal string currentMapName;
         internal ACMIWriter(DateTime reference)
         {
             string dir = Configuration.OutputPath;
@@ -32,8 +31,9 @@ namespace NOBlackBox
                 Directory.CreateDirectory(dir);
             }
 
+            currentMapName = Helpers.CurrentMapName();
             string basename = Path.Combine(dir, DateTime.Now.ToString("s").Replace(":", "-"));
-            basename += "_" + MissionManager.CurrentMission.Name + "_" + MapSettingsManager.i.MapLoader.CurrentMap.Path;
+            basename += "_" + MissionManager.CurrentMission.Name + "_" + currentMapName;
             filename = basename + ".acmi";
             int postfix = 0;
             while (File.Exists(filename))
@@ -42,9 +42,8 @@ namespace NOBlackBox
             output = new MultiThreadedStreamWriter(File.CreateText(filename));
             //sb = new StringBuilder();
             this.reference = reference;
-            currentMapKey = MapSettingsManager.i.MapLoader.CurrentMap;
 
-            Plugin.Logger?.LogDebug("MAP NAME IS " + currentMapKey.Path);
+            Plugin.Logger?.LogDebug("MAP NAME IS " + currentMapName);
             output.WriteLine("FileType=text/acmi/tacview");
             output.WriteLine("FileVersion=2.2");
 
@@ -55,7 +54,7 @@ namespace NOBlackBox
                 { "DataRecorder", $"NOBlackBox 0.3.8.5" },
                 { "Author", Plugin.localPlayer?.name.Replace(",", "\\,") ?? "Server" },
                 { "RecordingTime", DateTime.Now.ToString("s") + "Z" },
-                { "MapId", $"NuclearOption.{currentMapKey.Path}"},
+                { "MapId", $"NuclearOption.{currentMapName}"},
             };
 
             Mission mission = MissionManager.CurrentMission;
@@ -153,6 +152,18 @@ namespace NOBlackBox
                     WriteLine($"0,Event=Message|{aObject.TacviewId:X}|Has been destroyed.");
                 }
             }
+        }
+
+        // 2026-11-04: one event line (chat, kill, eject, capture) at the current time
+        internal void WriteEvent(string line, DateTime updateTime)
+        {
+            TimeSpan diff = updateTime - reference;
+            if (diff != lastUpdate)
+            {
+                lastUpdate = diff;
+                WriteLine("#" + diff.TotalSeconds);
+            }
+            WriteLine(line);
         }
 
         internal void WriteRepairedEvent(IACMIObject aObject, DateTime updateTime)

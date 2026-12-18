@@ -5,8 +5,6 @@ using System.Reflection;
 using System.Xml.Linq;
 using UnityEngine;
 
-using static MapSettingsManager;
-
 namespace NOBlackBox
 {
     internal static class RaycastHeightmapGenerator
@@ -110,7 +108,7 @@ namespace NOBlackBox
                 const string HeightmapsBasePath = BasePath + "Custom\\Nuclear Option\\";
                 const string TexturesBasePath = BasePath + "Textures\\Nuclear Option\\";
 
-                string currentMapName = MapSettingsManager.i.MapLoader.CurrentMap.Path;
+                string currentMapName = Helpers.CurrentMapName();
 
                 heightmapFileName = HeightmapsBasePath + $"NuclearOption_heightmap_{currentMapName}.raw";
                 customHeightMapListXMLFileName = HeightmapsBasePath + $"NuclearOption_heightmap_{currentMapName}.xml";
@@ -118,8 +116,8 @@ namespace NOBlackBox
                 textureFileName = TexturesBasePath + $"NuclearOption_texture_{currentMapName}.png";
                 customTextureListXMLFileName = TexturesBasePath + $"NuclearOption_texture_{currentMapName}.xml";
 
-                FieldInfo MapInScene = typeof(MapSettingsManager).GetField("mapInScene", BindingFlags.Instance | BindingFlags.NonPublic);
-                MapSettings map = (MapSettings)MapInScene.GetValue(MapSettingsManager.i);
+                // 2026-12-17 (game 0.35): MapSettingsManager is gone, LevelInfo holds the loaded map
+                MapSettings map = NetworkSceneSingleton<LevelInfo>.i.LoadedMapSettings;
                 GameObject mapHost = map.gameObject;
 
                 // find minimum and maximum terrain height. shoutout to TYKUHN2 ^^
@@ -136,26 +134,13 @@ namespace NOBlackBox
                     .Min() - Datum.originPosition.GlobalY();
 
                 Plugin.Logger?.LogDebug("Attempting to export custom terrain heightmap");
-                Map thisMap = null;
-                Plugin.Logger?.LogDebug("Looping through MapSettingsManager.i.Maps..");
-                foreach (Map map_ in MapSettingsManager.i.Maps)
+                if (map.MapSize.y >= map.MapSize.x)
                 {
-
-                    Plugin.Logger?.LogDebug($"checking {map_.Prefab.name}");
-                    if (map_.Prefab.name == MapSettingsManager.i.MapLoader.CurrentMap.Path)
-                    {
-                        thisMap = map_;
-                    }
-                }
-                // Get terrain dimensions from the static TerrainGrid class
-
-                if (thisMap?.Prefab.MapSize.y >= thisMap?.Prefab.MapSize.x)
-                {
-                    terrainSize = thisMap.Prefab.MapSize.y;
+                    terrainSize = map.MapSize.y;
                 }
                 else
                 {
-                    terrainSize = thisMap.Prefab.MapSize.x;
+                    terrainSize = map.MapSize.x;
                 }
                 if (terrainSize == 0f)
                 {
@@ -165,8 +150,8 @@ namespace NOBlackBox
                 terrainHalf = terrainSize / 2;
                 terrainScale = textureSize / terrainSize;
 
-                terrainXHalf = thisMap.Prefab.MapSize.x / 2;
-                terrainYHalf = thisMap.Prefab.MapSize.y / 2;
+                terrainXHalf = map.MapSize.x / 2;
+                terrainYHalf = map.MapSize.y / 2;
 
 
 
@@ -323,7 +308,7 @@ namespace NOBlackBox
                     new XElement("CustomHeightmapList",
                         new XElement("CustomHeightmap",
                         new XAttribute("Layer", "Nuclear Option"),
-                        new XAttribute("Id", $"NuclearOption.{MapSettingsManager.i.MapLoader.CurrentMap.Path}"),
+                        new XAttribute("Id", $"NuclearOption.{Helpers.CurrentMapName()}"),
                             new XElement("File", Path.GetFileName(heightmapFileName)),
                             new XElement("BigEndian", "0"),
                             new XElement("Width", textureSize.ToString()),
@@ -362,7 +347,7 @@ namespace NOBlackBox
 
                 XElement newHeightmap = new XElement("CustomHeightmap",
                     new XAttribute("Layer", "Nuclear Option"),
-                    new XAttribute("Id", $"NuclearOption.{MapSettingsManager.i.MapLoader.CurrentMap.Path}"),
+                    new XAttribute("Id", $"NuclearOption.{Helpers.CurrentMapName()}"),
                     new XElement("File", Path.GetFileName(heightmapFileName)),
                     new XElement("BigEndian", "0"),
                     new XElement("Width", textureSize.ToString()),
@@ -411,7 +396,7 @@ namespace NOBlackBox
                         new XElement("CustomHeightmapList",
                             new XElement("CustomHeightmap",
                             new XAttribute("Layer", "Nuclear Option"),
-                            new XAttribute("Id", $"NuclearOption.{MapSettingsManager.i.MapLoader.CurrentMap.Path}"),
+                            new XAttribute("Id", $"NuclearOption.{Helpers.CurrentMapName()}"),
                                 new XElement("File", Path.GetFileName(heightmapFileName)),
                                 new XElement("BigEndian", "0"),
                                 new XElement("Width", textureSize.ToString()),
@@ -447,7 +432,7 @@ namespace NOBlackBox
                     new XElement("CustomTextureList",
                         new XElement("CustomTexture",
                         new XAttribute("Layer", "Nuclear Option"),
-                        new XAttribute("Id", $"NuclearOption.{MapSettingsManager.i.MapLoader.CurrentMap.Path}"),
+                        new XAttribute("Id", $"NuclearOption.{Helpers.CurrentMapName()}"),
                             new XElement("File", Path.GetFileName(textureFileName)),
                             new XElement("BottomLeft",
                             new XElement("Longitude", -terrainHalfInDegrees),

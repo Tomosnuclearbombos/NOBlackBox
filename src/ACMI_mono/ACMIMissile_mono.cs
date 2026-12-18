@@ -62,6 +62,7 @@ namespace NOBlackBox
                 { "CallSign", $"{missile.definition.unitName} {tacviewId:X}" },
                 { "Debug", lastState.ToString()}
             };
+            AddParent();
             Recorder_mono.Current!.invokeWriterUpdate(this);
             props.Clear();
             this.enabled = true;
@@ -85,8 +86,29 @@ namespace NOBlackBox
 #if RECPROF
             if (RecProf.On) RecProf.Add(RecProf.M_PROPS, t0);
 #endif
+            if (!parentWritten) AddParent();
             Recorder_mono.Current!.invokeWriterUpdate(this);
             props.Clear();
+        }
+
+        // Tomo's Nukes 2026-11-04: Parent = the launcher's object id (Tacview's own property), written once the owner is known
+        // and recorded, so a viewer can list launches (with LockedTarget as the target)
+        private bool parentWritten;
+        private int parentTries;
+        private void AddParent()
+        {
+            try
+            {
+                if (parentWritten || parentTries > 20) return;
+                parentTries++;
+                long owner = missile.ownerID.Id;
+                if (owner == 0 || owner == missile.persistentID.Id) return;
+                ACMIUnit_mono? launcher = Recorder_mono.Current?.RecordedUnit(owner);
+                if (launcher == null) return;
+                props.Add("Parent", launcher.tacviewId.ToString("X"));
+                parentWritten = true;
+            }
+            catch (Exception) { parentTries = 99; }
         }
 
         void UpdateMissile()
@@ -106,7 +128,7 @@ namespace NOBlackBox
                 lastTAS = unit.speed;
             }
 
-            Vector3 vector3 = unit.transform.InverseTransformDirection(unit.rb.velocity);
+            Vector3 vector3 = unit.transform.InverseTransformDirection(unit.rb.linearVelocity);
             float num = Mathf.Atan2(vector3.y, vector3.z) * -57.29578f;
 
             if (num != lastAOA && Configuration.RecordAOA.Value == true)

@@ -103,7 +103,15 @@ namespace NOBlackBox
             Logger?.LogDebug($"Wait Time = {waitTime}");
 
             OnGameStateChange += ResetRecordingManually;
-            GameManager.OnGameStateChanged.AddListener(OnGameStateChange);
+            // 2026-12-17: in a try, so a change to the game's event can't stop the recorder's hooks below from being applied
+            try
+            {
+                GameManager.OnGameStateChanged.AddListener(OnGameStateChange);
+            }
+            catch (Exception e)
+            {
+                base.Logger.LogWarning($"Game state listener not added, a manual recording keeps its state between games: {e.Message}");
+            }
 
             // 2026-10-21: a quitting game zips its recording on the spot, before it exits (ACMIWriter.Quitting)
             Application.quitting += OnGameQuitting;
@@ -121,6 +129,7 @@ namespace NOBlackBox
             // 2026-10-12: new units, disabled flags and shockwaves from the game instead of scene searches
             DiscoveryPatches.Apply(new Harmony("xyz.KopterBuzz.NOBlackBox.discovery"), base.Logger);
             DetectionFeed.Apply(new Harmony("xyz.KopterBuzz.NOBlackBox.detections"), base.Logger);   // 2026-10-25
+            EventFeed.Apply(new Harmony("xyz.KopterBuzz.NOBlackBox.events"), base.Logger);   // 2026-11-04: chat, kills, ejections, captures
 
         }
         private void Update()

@@ -203,7 +203,7 @@ namespace NOBlackBox
                 lastTAS = aircraft.speed;
             }
 
-            Vector3 vector3 = aircraft.cockpit.transform.InverseTransformDirection(aircraft.cockpit.rb.velocity);
+            Vector3 vector3 = aircraft.cockpit.transform.InverseTransformDirection(aircraft.cockpit.rb.linearVelocity);
             float num = MathF.Round(Mathf.Atan2(vector3.y, vector3.z) * -57.29578f, 2);
 
             if (num != lastAOA && Configuration.RecordAOA.Value == true)
@@ -308,7 +308,7 @@ namespace NOBlackBox
 
         // The name the rest of the server shows: NukeStats' resolver first (Steam, then its own last-known names), then the
         // game's resolved name, then the name the client reported when it joined. "" = nothing real yet.
-        private static string PilotNameOf(Player player)
+        internal static string PilotNameOf(Player player)
         {
             try
             {

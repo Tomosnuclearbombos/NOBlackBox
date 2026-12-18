@@ -123,6 +123,7 @@ namespace NOBlackBox
             try
             {
                 Recorder_mono.Current?.NoteDetonation(__instance, armed);
+                EventFeed.NoteHit(__instance);   // 2026-11-04: for the kill line's weapon
             }
             catch (Exception e)
             {

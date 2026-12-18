@@ -58,13 +58,20 @@ are my changes on top of 0.3.8.5:
   other sides whose data link has the unit, and RadarLockedBy the radars giving a plane a red warning,
   counting a jet whose radar has it and whose weapons are aimed at it. Each is written only when it changes,
   and `RecordDetections = false` turns them all off.
+* **Chat and events (build 6).** Public chat, kill lines with the killer, victim and weapon, ejections and
+  base captures are written into the recording as events, so a replay viewer can show them. Team chat and
+  commands are never recorded. `RecordChat = false` and `RecordEvents = false` turn them off. Missiles and
+  bombs now carry Parent, the unit that launched them.
+* **Steam IDs off by default (build 6).** `RecordSteamID` is now off unless you turn it on, so a Steam ID
+  never goes in a recording by default.
+* **Game 0.35 (build 6).** Built for Nuclear Option 0.35 (Unity 6): the new Inverno map, the C-75, the Q-4D
+  and the new HLT vehicles are recorded. This build is for 0.35 and later; use build 5 on 0.34.
 
 The plugin GUID, version and config file are the same as the official build, so it drops in over it.
 The download on the [releases page](https://github.com/Tomosnuclearbombos/NOBlackBox/releases) is the
 whole `NOBlackBox` folder, so it unzips straight into `BepInEx/plugins/`, over an existing install too.
-Of note, each player's Steam ID still goes in their aircraft's Registration label unless
-`RecordSteamID = false` is set in `BepInEx/config/xyz.KopterBuzz.NOBlackBox.cfg`,
-which is worth doing if you share your recordings.
+Each player's Steam ID only goes in their aircraft's Registration label if `RecordSteamID = true` is set
+in `BepInEx/config/xyz.KopterBuzz.NOBlackBox.cfg`. A config file from an older build keeps the value it has.
 
 The rest of this page is the original README.
 
